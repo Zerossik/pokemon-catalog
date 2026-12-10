@@ -1,0 +1,2 @@
+# Prettier вимагає LF; без цього Git з core.autocrlf=true робить CRLF при checkout.
+* text=auto eol=lf
