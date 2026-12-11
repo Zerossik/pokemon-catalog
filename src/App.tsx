@@ -1,10 +1,15 @@
 import { RotateCw } from "lucide-react"
 import { useState } from "react"
 
-import { MIN_SEARCH_LENGTH, normalizeSearchQuery } from "@/api/pokemon"
+import {
+  MIN_SEARCH_LENGTH,
+  normalizeSearchQuery,
+  type PokemonDetails,
+} from "@/api/pokemon"
 import { Pagination } from "@/components/Pagination"
 import { PokemonCard } from "@/components/PokemonCard"
 import { PokemonCardSkeleton } from "@/components/PokemonCardSkeleton"
+import { PokemonDetailsDialog } from "@/components/PokemonDetailsDialog"
 import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,6 +23,10 @@ function App() {
   const [page, setPage] = useState(1)
   const [searchText, setSearchText] = useState("")
   const debouncedSearchText = useDebouncedValue(searchText, SEARCH_DELAY_MS)
+  // Покемон, відкритий у модальному вікні; дані беруться зі стейту сторінки.
+  const [selectedPokemon, setSelectedPokemon] = useState<PokemonDetails | null>(
+    null
+  )
 
   // Запит коротший за MIN_SEARCH_LENGTH вважається порожнім: показуємо каталог.
   const normalizedQuery = normalizeSearchQuery(debouncedSearchText)
@@ -87,7 +96,10 @@ function App() {
                 ))
               : pokemons.map((pokemon) => (
                   <li key={pokemon.id}>
-                    <PokemonCard pokemon={pokemon} />
+                    <PokemonCard
+                      pokemon={pokemon}
+                      onSelect={setSelectedPokemon}
+                    />
                   </li>
                 ))}
           </ul>
@@ -104,6 +116,10 @@ function App() {
           />
         )}
       </main>
+      <PokemonDetailsDialog
+        pokemon={selectedPokemon}
+        onClose={() => setSelectedPokemon(null)}
+      />
       <Toaster />
     </>
   )

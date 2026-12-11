@@ -6,17 +6,31 @@ export interface PokemonTypeSlot {
   type: { name: string }
 }
 
+export interface PokemonAbilitySlot {
+  ability: { name: string }
+  is_hidden: boolean
+  slot: number
+}
+
+export interface PokemonStat {
+  base_stat: number
+  stat: { name: string }
+}
+
 /**
  * Повний об'єкт відповіді `/pokemon/{id}`.
- * Типізовані лише поля, які використовує картка. Решта полів відповіді
- * теж лежить в об'єкті; їх типізують у задачі про детальну інформацію.
+ * Типізовані лише поля, які використовують картка і модальне вікно.
+ * Решта полів відповіді теж лежить в об'єкті без типів.
  */
 export interface PokemonDetails {
   id: number
   name: string
   height: number
   weight: number
+  base_experience: number | null
   types: PokemonTypeSlot[]
+  abilities: PokemonAbilitySlot[]
+  stats: PokemonStat[]
   sprites: {
     other?: {
       "official-artwork"?: {
@@ -59,7 +73,17 @@ function isPokemonListResponse(value: unknown): value is PokemonListResponse {
   )
 }
 
-function isPokemonDetails(value: unknown): value is PokemonDetails {
+/** Поля модального вікна, які перевіряються м'яко в `toPokemonDetails`. */
+type ModalFields = "base_experience" | "abilities" | "stats"
+
+/** Відповідь `/pokemon/{id}`, у якій перевірені лише поля картки. */
+type PokemonDetailsResponse = Omit<PokemonDetails, ModalFields> &
+  Record<string, unknown>
+
+/** Перевіряє лише поля картки: без них сторінку показати не можна. */
+function isPokemonDetailsResponse(
+  value: unknown
+): value is PokemonDetailsResponse {
   return (
     isRecord(value) &&
     typeof value.id === "number" &&
@@ -77,6 +101,44 @@ function isPokemonDetails(value: unknown): value is PokemonDetails {
   )
 }
 
+function isAbilitySlot(value: unknown): value is PokemonAbilitySlot {
+  return (
+    isRecord(value) &&
+    isRecord(value.ability) &&
+    typeof value.ability.name === "string" &&
+    typeof value.is_hidden === "boolean" &&
+    typeof value.slot === "number"
+  )
+}
+
+function isStat(value: unknown): value is PokemonStat {
+  return (
+    isRecord(value) &&
+    typeof value.base_stat === "number" &&
+    isRecord(value.stat) &&
+    typeof value.stat.name === "string"
+  )
+}
+
+/**
+ * Поля модального вікна перевіряються м'яко: неправильні записи
+ * відкидаються, а вікно не показує рядки без даних. Через них сторінка
+ * не падає.
+ */
+function toPokemonDetails(response: PokemonDetailsResponse): PokemonDetails {
+  return {
+    ...response,
+    base_experience:
+      typeof response.base_experience === "number"
+        ? response.base_experience
+        : null,
+    abilities: Array.isArray(response.abilities)
+      ? response.abilities.filter(isAbilitySlot)
+      : [],
+    stats: Array.isArray(response.stats) ? response.stats.filter(isStat) : [],
+  }
+}
+
 async function fetchJson(url: string, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(url, { signal })
   if (!response.ok) {
@@ -92,10 +154,10 @@ function fetchPokemonDetailsList(
   return Promise.all(
     items.map(async (item) => {
       const details = await fetchJson(item.url, signal)
-      if (!isPokemonDetails(details)) {
+      if (!isPokemonDetailsResponse(details)) {
         throw new Error(`Неочікуваний формат даних покемона ${item.name}`)
       }
-      return details
+      return toPokemonDetails(details)
     })
   )
 }
