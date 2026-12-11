@@ -22,12 +22,13 @@ export default defineConfig([
     },
   },
   {
-    // shadcn/ui генерує button.tsx, який експортує і компонент, і buttonVariants.
+    // shadcn/ui генерує button.tsx і toggle.tsx, які експортують і компонент,
+    // і buttonVariants / toggleVariants.
     files: ["src/components/ui/**/*.tsx"],
     rules: {
       "react-refresh/only-export-components": [
         "error",
-        { allowExportNames: ["buttonVariants"] },
+        { allowExportNames: ["buttonVariants", "toggleVariants"] },
       ],
     },
   },

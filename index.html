@@ -5,6 +5,31 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Каталог покемонів</title>
+    <script>
+      // Ставимо тему до першого малювання, щоб сторінка не блимала.
+      // Має збігатися з ThemeProvider у src/main.tsx: ключ "theme", клас "dark",
+      // "system" або порожнє значення -> тема ОС.
+      ;(function () {
+        let theme = null
+        try {
+          theme = localStorage.getItem("theme")
+          // Невідоме значення next-themes застосував би як назву класу.
+          // Видаляємо його, тоді і цей скрипт, і next-themes беруть "system".
+          if (theme !== null && !["light", "dark", "system"].includes(theme)) {
+            localStorage.removeItem("theme")
+            theme = null
+          }
+        } catch {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light"
+        }
+        const root = document.documentElement
+        root.classList.toggle("dark", theme === "dark")
+        root.style.colorScheme = theme
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

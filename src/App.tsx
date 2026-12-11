@@ -5,6 +5,7 @@ import { MIN_SEARCH_LENGTH, normalizeSearchQuery } from "@/api/pokemon"
 import { Pagination } from "@/components/Pagination"
 import { PokemonCard } from "@/components/PokemonCard"
 import { PokemonCardSkeleton } from "@/components/PokemonCardSkeleton"
+import { ThemeToggle } from "@/components/ThemeToggle"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Toaster } from "@/components/ui/sonner"
@@ -46,14 +47,17 @@ function App() {
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8">
         <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <h1 className="text-3xl font-bold">Каталог покемонів</h1>
-          <Input
-            type="search"
-            placeholder="Пошук за назвою"
-            aria-label="Пошук покемона за назвою"
-            value={searchText}
-            onChange={(event) => setSearchText(event.target.value)}
-            className="md:w-80"
-          />
+          <div className="flex items-center gap-2">
+            <Input
+              type="search"
+              placeholder="Пошук за назвою"
+              aria-label="Пошук покемона за назвою"
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              className="flex-1 md:w-80 md:flex-none"
+            />
+            <ThemeToggle />
+          </div>
         </header>
 
         {error !== null ? (
