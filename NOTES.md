@@ -1,5 +1,7 @@
 # Notes
 
+Сайт на GitHub Pages: https://zerossik.github.io/pokemon-catalog/
+
 ## Feature 1
 
 ### Prompt
